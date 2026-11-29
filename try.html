@@ -139,12 +139,12 @@ send_message(person, text): send someone a text message</textarea><small>Type a 
 <script src="data.js"></script><script src="painter.js"></script><script src="chrome.js"></script>
 <script type="module">
 const WL='https://cdn.jsdelivr.net/npm/@wllama/wllama@3.8.1';
-const order=['crucible-4-5','weave-4','spark-3','tapestry-3-flash','swift-mini-3','swift-mini-2','planck-1-2m','swift-micro-3','swift-micro-2','router-1','atom'];
+const order=['crucible-4-5','tapestry-4-5','weave-4-5','spark-4-5-xl','spark-4-5','weave-4','spark-3','tapestry-3-flash','swift-mini-3','swift-mini-2','planck-1-2m','swift-micro-3','swift-micro-2','router-1','atom'];
 // Which Looms were trained to write <lookup> calls, and which harness.py their repo ships:
 //  finder  = the Weave 4 / Spark 3 / Swift 2 harness (searches the query and the subject, hands back ONE sentence)
 //  summary = the Tapestry 3 Flash harness (top hit's summary, first two sentences)
 //  tools   = the Swift 2 / Planck harness also runs <tool>calc ...</tool> and <tool>date ...</tool>
-const NET={'crucible-4-5':{kind:'finder',tools:true,memory:true,menu:true},'weave-4':{kind:'finder'},'spark-3':{kind:'finder'},'tapestry-3-flash':{kind:'summary'},
+const NET={'crucible-4-5':{kind:'finder',tools:true,memory:true,menu:true},'tapestry-4-5':{kind:'finder',tools:true,memory:true,menu:true},'weave-4-5':{kind:'finder',tools:true,memory:true,menu:true},'spark-4-5-xl':{kind:'finder',tools:true,memory:true,menu:true},'spark-4-5':{kind:'finder',tools:true,memory:true,menu:true},'weave-4':{kind:'finder'},'spark-3':{kind:'finder'},'tapestry-3-flash':{kind:'summary'},
   'swift-mini-2':{kind:'finder',tools:true},'swift-micro-2':{kind:'finder',tools:true},'planck-1-2m':{kind:'finder',tools:true}};
 const demos=TLDATA.all().filter(m=>m.demo).sort((x,y)=>order.indexOf(x.slug)-order.indexOf(y.slug));
 const params=new URLSearchParams(location.search);
