@@ -30,12 +30,15 @@
     '.lc-later:hover{opacity:1}',
     '.lc-close{position:absolute;top:8px;right:12px;background:none;border:0;font:400 28px/1 var(--sans);cursor:pointer;opacity:.65;color:var(--ink)}',
     '.lc-close:hover{opacity:1}',
-    '.lc-tag{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--sans);color:var(--ink);background:var(--card);border:1.5px solid rgba(29,40,71,.25);',
-    'border-radius:3px;padding:6px 11px 6px 8px;cursor:pointer;box-shadow:0 6px 14px -10px rgba(0,0,0,.5);transition:transform .25s,border-color .25s}',
-    '.lc-tag:hover,.lc-tag:focus-visible{transform:translateY(-2px) rotate(-1deg);border-color:var(--thread)}',
-    '.lc-tag i{width:14px;height:14px;display:inline-block;border-radius:2px;background:',
-    'repeating-linear-gradient(135deg,#1D2847 0 2px,#B4683D 2px 4px,#B5372C 4px 5px)}',
-    '.lc-tag b{color:var(--thread);font-weight:600}',
+    '.lc-tag{display:inline-flex;align-items:center;gap:9px;font:600 13.5px var(--sans);color:var(--ink);background:var(--card);border:1px solid rgba(29,40,71,.16);',
+    'border-radius:999px;padding:6px 14px 6px 6px;cursor:pointer;box-shadow:0 10px 22px -16px rgba(29,40,71,.6);transition:transform .25s,border-color .25s,box-shadow .25s}',
+    '.lc-tag:hover,.lc-tag:focus-visible{transform:translateY(-2px);border-color:rgba(181,55,44,.55);box-shadow:0 14px 26px -16px rgba(29,40,71,.7)}',
+    /* a small woven swatch: navy warp over copper and sand weft (2026-11-29, replaces the diagonal stripes) */
+    '.lc-tag i{width:24px;height:24px;flex:none;display:inline-block;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 0 0 1px rgba(29,40,71,.2);background:',
+    'repeating-linear-gradient(90deg,rgba(29,40,71,.88) 0 3px,transparent 3px 6px),repeating-linear-gradient(0deg,#B4683D 0 3px,#D9A878 3px 6px)}',
+    '.lc-tag b{background:var(--thread);color:#FBF3EA;font:700 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px}',
+    '.lc-tag em{font-style:normal;opacity:.55;transition:transform .25s,opacity .25s}',
+    '.lc-tag:hover em,.lc-tag:focus-visible em{transform:translateX(3px);opacity:1}',
     'html.lc-lock,html.lc-lock body{overflow:hidden!important;overscroll-behavior:none}',
     '@media (max-width:820px){.lc{grid-template-columns:1fr}.lc-text{padding:22px 22px 20px}}',
     '@media (prefers-reduced-motion: reduce){.lc,.lc-back,.lc-tag{transition:none}}'
@@ -89,7 +92,7 @@
   var cta = document.querySelector('.hero .cta');
   if (cta) {
     var tag = document.createElement('button'); tag.type = 'button'; tag.className = 'lc-tag primary';
-    tag.innerHTML = '<i aria-hidden="true"></i><span><b>New</b> &middot; Loom Connoisseurs</span>';
+    tag.innerHTML = '<i aria-hidden="true"></i><b>New</b><span>Loom Connoisseurs</span><em aria-hidden="true">&rarr;</em>';
     tag.setAttribute('aria-label', 'New: Loom Connoisseurs. Open the announcement');
     tag.addEventListener('click', open);
     var old = cta.querySelector('a.primary');

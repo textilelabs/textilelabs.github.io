@@ -44,6 +44,8 @@
   opacity:0;transition:opacity .55s,transform .65s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
 .ev.l .card{grid-column:1;transform:translateX(-24px)}.ev.r .card{grid-column:3;transform:translateX(24px)}
 .ev.in .card{opacity:1;transform:none}
+.ev:not(.in) .card{transition:opacity .35s,transform .4s cubic-bezier(.4,0,.6,1),box-shadow .3s}
+.ev:not(.in) .knot{transition:transform .3s cubic-bezier(.4,0,.6,1)}
 .card:hover,.card:focus-visible{box-shadow:0 24px 36px -20px rgba(29,40,71,.7)}
 .ev.in .card:hover{transform:translateY(-3px)}
 .card canvas{display:block;width:100%;height:46px}
@@ -108,7 +110,11 @@ F.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; F.querySelecto
   grow(); };
 const spool=document.getElementById('spool');
 function grow(){ const r=tl.getBoundingClientRect(); const seen=Math.min(tl.offsetHeight,Math.max(0,innerHeight*0.75-r.top)); spool.style.height=seen+'px';
-  document.querySelectorAll('.ev:not(.in):not(.hide)').forEach(e=>{ if(e.getBoundingClientRect().top<innerHeight*0.82) e.classList.add('in'); }); }
+  if(reduceTL) return;
+  // 2026-11-29: animate both ways - cards fold away again when you scroll back up past them, and re-open on the way down
+  document.querySelectorAll('.ev:not(.hide)').forEach(e=>{ const top=e.getBoundingClientRect().top;
+    if(top<innerHeight*0.82) e.classList.add('in'); else if(top>innerHeight*0.92) e.classList.remove('in'); }); }
+const reduceTL=matchMedia('(prefers-reduced-motion: reduce)').matches;
 addEventListener('scroll',grow,{passive:true}); addEventListener('resize',grow); grow(); setTimeout(grow,250);
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){ document.querySelectorAll('.ev').forEach(e=>e.classList.add('in')); spool.style.height='100%'; }
 </script>

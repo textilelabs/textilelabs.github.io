@@ -97,7 +97,7 @@ footer.site{margin-top:0}
 
 
 
-<script src="data.js?v=20261129"></script><script src="chrome.js"></script><script src="painter.js?v=20261129"></script><script src="launchConn.js" defer></script>
+<script src="data.js?v=20261129"></script><script src="chrome.js"></script><script src="painter.js?v=20261129"></script><script src="launchConn.js?v=20261129" defer></script>
 <script>
 const hero=document.getElementById('hero');
 function settle(){
@@ -115,7 +115,7 @@ function mark(st){}
 function schedule(){ clearTimeout(timer); if(!auto||reduceMotion) return; timer=setTimeout(next,15000); }
 function next(){ if(document.hidden){ schedule(); return; } if(!queue.length) queue=shuffled(painter.style); const st=queue.shift(); mark(st); painter.setStyle(st,true); schedule(); }
 document.fonts.load('900 100px Fraunces').then(()=>{
-  // Reid 2026-11-29: open on the twill loom (most readable), then the Spark 3.2 style, then the rest shuffled
+  // 2026-11-29: open on the twill loom (most readable), then the Spark 3.2 style, then the rest shuffled
   painter=TL.paintWord(document.getElementById('word'),{text:'Loom',font:'Fraunces',weight:900,fill:0.99,style:'twill',interactive:true,hoverHost:hero,onDone:settle});
   painter.start(); mark('twill'); queue=['spark'].concat(shuffled('spark').filter(x=>x!=='spark'&&x!=='twill')); schedule();
 });
