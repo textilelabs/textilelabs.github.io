@@ -1,5 +1,5 @@
 /* Textile Labs painter: paints woven gouache into a canvas.
-   paintWord(canvas, opts)   the big painted word: opts.style = classic | spark | gouache | drybrush | ink
+   paintWord(canvas, opts)   the big painted word: opts.style = classic | spark | gouache | drybrush | ink | twill | wave | ...
    paintSwatch(canvas, opts) a rectangle of cloth for a model */
 (function(){
   const PAL = {
@@ -114,6 +114,15 @@
         const n=12; for(let a=0;a<=n;a++){ const t=a/n*Math.PI*2, rr=(w/2)*(0.7+r()*0.5); const X=Math.cos(t)*rr+(r()-.5)*2, Y=Math.sin(t)*rr*(h/w)+(r()-.5)*2; a?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath(); g.fill(); }
       g.globalAlpha=1; g.fillStyle=col[0]; for(let k=0;k<16;k++){ const a=r()*Math.PI*2, d=w*(0.5+r()*0.35); g.globalAlpha=0.25+r()*0.4; g.fillRect(Math.cos(a)*d,Math.sin(a)*d,1.2,1.2); }
       g.globalAlpha=1;
+    } else if(kind.startsWith('water')||kind==='foam'){ // the ocean wave: rounded drops of sea water, foam on the crest
+      const pal={waterDeep:['#173A5E','#0F2C4A','#24507A'],waterMid:['#1F6F8B','#175A73','#2E89A6'],waterLight:['#4FA3B8','#3D8EA3','#74BCCB'],foam:['#F4F7F5','#DDE9EA','#FFFFFF']}[kind];
+      const R=Math.min(w,h)/2*(0.9+r()*0.2), gr=g.createRadialGradient(-R*0.3,-R*0.35,R*0.1,0,0,R*1.1);
+      gr.addColorStop(0,pal[2]); gr.addColorStop(.55,pal[0]); gr.addColorStop(1,pal[1]);
+      g.fillStyle=gr; g.beginPath(); const n=14;
+      for(let a=0;a<=n;a++){ const t=a/n*Math.PI*2, rr=R*(1+(r()-.5)*0.14); const X=Math.cos(t)*rr*(w/Math.min(w,h)), Y=Math.sin(t)*rr; a?g.lineTo(X,Y):g.moveTo(X,Y); }
+      g.closePath(); g.fill();
+      if(kind==='foam'){ g.strokeStyle='rgba(120,170,185,.55)'; g.lineWidth=Math.max(.6,R*0.12); g.stroke(); }
+      g.fillStyle='rgba(255,255,255,'+(kind==='foam'?.9:.55)+')'; g.beginPath(); g.ellipse(-R*0.32,-R*0.38,R*0.26,R*0.14,-.5,0,Math.PI*2); g.fill();
     } else if(kind==='lightH'||kind==='lightV'){ // a thread of light
       g.shadowColor='rgba(255,220,160,.8)'; g.shadowBlur=Math.min(w,h)*3; g.strokeStyle='rgba(255,226,180,'+(0.3+r()*0.4)+')'; g.lineWidth=Math.max(.8,Math.min(w,h)*0.6); g.lineCap='round';
       g.beginPath(); if(kind==='lightH'){ g.moveTo(-w/2,0); g.quadraticCurveTo(0,(r()-.5)*h*2,w/2,0); } else { g.moveTo(0,-h/2); g.quadraticCurveTo((r()-.5)*w*2,0,0,h/2); } g.stroke();
@@ -274,9 +283,17 @@
         else if(i%2===0) list.push({k:'lightV',role:'lv',x,y,i,j,z:(i+j)%4?0:2,custom:1}); }
       return finish(list,s*0.3,r);
     }
+    if(style==='wave'){ // an ocean wave rolls in from the left, crests, and its drops settle into the letters; foam rides the tops
+      for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){ const x=i*s+s/2,y=j*s+s/2; if(!inside(x,y)) continue;
+        const foam=!inside(x,y-s)||(!inside(x,y-2*s)&&r()<0.5);
+        const band=Math.floor((j+Math.sin(i*0.45)*1.6+rows)/2)%3;
+        const k=foam?'foam':['waterDeep','waterMid','waterLight'][band];
+        list.push({k,role:'drop',x:x+(r()-.5)*s*0.25,y:y+(r()-.5)*s*0.25,i,j,z:foam?2:1,custom:1,wave:1,depth:1-j/rows,sc:0.9+r()*0.25}); }
+      const out=finish(list,s*0.2,r); out.forEach(m=>{ m.rot=r()*Math.PI*2; }); return out;
+    }
     return buildMarks(W,H,s,inside,{navy:.5,gap:.1},seed);
   }
-  const DIM={warp:[0.74,1.22], weft:[1.22,0.82], dot:[0.98,0.92], dash:[0.5,0.98], bar:[1.36,0.86], h:[2.75,0.9], v:[0.9,2.75], thread:[1.15,0.55], ink:[0.82,1.12], inkbar:[1.25,0.6], hatch:[1.25,1.25], leaf:[1.6,1.0], char:[0.95,0.5], ochre:[1.45,1.3], tile:[0.9,0.9], star:[0.5,0.5], lh:[1.1,0.1], lv:[0.1,1.1]};
+  const DIM={warp:[0.74,1.22], weft:[1.22,0.82], dot:[0.98,0.92], dash:[0.5,0.98], bar:[1.36,0.86], h:[2.75,0.9], v:[0.9,2.75], thread:[1.15,0.55], ink:[0.82,1.12], inkbar:[1.25,0.6], hatch:[1.25,1.25], leaf:[1.6,1.0], char:[0.95,0.5], ochre:[1.45,1.3], tile:[0.9,0.9], star:[0.5,0.5], drop:[1.08,1.0], lh:[1.1,0.1], lv:[0.1,1.1]};
   function spriteBank(s,dpr,seed,marks){
     const r=rng(seed+99), bank={};
     marks.forEach(m=>{
@@ -293,6 +310,7 @@
     if(style==='sketch'){ marks.forEach(m=>{ m.t = m.k==='graphiteA' ? (m.i+m.j)*16 : 1500+(m.i-m.j+rows)*12; }); return; }
     if(style==='pottery'){ marks.forEach(m=>{ m.t = m.j*75 + m.i*7 + (m.i%3)*20; }); return; }
     if(style==='clay'){ marks.forEach(m=>{ m.t = m.j*190; }); return; }
+    if(style==='wave'){ const rr=rng(21); marks.forEach(m=>{ m.t = m.i*26 + (1-m.depth)*90 + rr()*140; }); return; }
     if(style==='space'){ const rr=rng(5); marks.forEach(m=>{ m.t = m.role==='star' ? 350+rr()*1100 : 1500+(m.i+m.j)*9; }); return; }
     marks.forEach(m=>{
       if(m.type==='stroke'){ m.t = m.vertical ? m.x*0.9 : 900 + m.j*170; return; }
@@ -319,11 +337,11 @@
       const md=mg.getImageData(0,0,m.width,m.height).data;
       const inside=(x,y)=>{const X=Math.round(x*dpr),Y=Math.round(y*dpr); return X>=0&&Y>=0&&X<m.width&&Y<m.height&&md[(Y*m.width+X)*4+3]>110;};
       const style=o.style||'classic';
-      const s=Math.max(4,H/({gouache:22,drybrush:18,ink:19,sketch:26,pottery:17,clay:17,space:24,twill:26,sand:58,cave:22,leaves:15}[style]||20));
+      const s=Math.max(4,H/({gouache:22,drybrush:18,ink:19,sketch:26,pottery:17,clay:17,space:24,twill:26,sand:58,cave:22,leaves:15,wave:21}[style]||20));
       const marks=buildStyled(style,W,H,s,inside,7);
       const bank=spriteBank(s,dpr,7,marks);
       const cols=Math.ceil(W/s), rows=Math.ceil(H/s); timing(marks,cols,style,rows);
-      const end=Math.max(...marks.map(m=>m.t+(m.leaf?1150:m.grain?700:m.type==='stroke'?(m.clay?520:420):260)));
+      const end=Math.max(...marks.map(m=>m.t+(m.wave?950:m.leaf?1150:m.grain?700:m.type==='stroke'?(m.clay?520:420):260)));
       const ground=groundFor(style,W,H,m,dpr);
       let prev=null; if(state && cv.width){ prev=document.createElement('canvas'); prev.width=cv.width; prev.height=cv.height; prev.getContext('2d').drawImage(cv,0,0); }
       state={W,H,dpr,s,marks,bank,end,ground,prev,t0:performance.now(), intro:!reduce && o.intro!==false, done:state&&state.done&&o.keepDone?true:false};
@@ -345,7 +363,9 @@
             m.vx+=(tx-m.dx)*0.09; m.vy+=(ty-m.dy)*0.09; m.vx*=0.8; m.vy*=0.8; m.dx+=m.vx; m.dy+=m.vy; if(Math.abs(m.vx)+Math.abs(m.vy)>0.02) moving=true; }
           ctx.fillStyle=m.col; ctx.fillRect(gx+m.dx, gy+m.dy, m.gs, m.gs); continue; }
         let a=1, sc=1, p=1, fx=0, fy=0, fr=0;
-        if(m.leaf && state.intro){ const q=(t-m.t)/1150; if(q<=0) continue; if(q<1){ moving=true; const e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2; fx=Math.sin(q*7+m.ph)*s*1.8*(1-q); fy=(m.y0-m.y)*(1-e); fr=(1-q)*m.spin; a=Math.min(1,q*4); } }
+        if(m.wave && state.intro){ const q=(t-m.t)/950; if(q<=0) continue; if(q<1){ moving=true; const e=1-Math.pow(1-q,3);
+            fx=-(1-e)*s*11; fy=(1-e)*s*2.5 - Math.sin(Math.PI*e)*s*(1.5+m.depth*4.5); fr=(1-e)*1.2; a=Math.min(1,q*3); sc=0.7+0.3*e; } }
+        else if(m.leaf && state.intro){ const q=(t-m.t)/1150; if(q<=0) continue; if(q<1){ moving=true; const e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2; fx=Math.sin(q*7+m.ph)*s*1.8*(1-q); fy=(m.y0-m.y)*(1-e); fr=(1-q)*m.spin; a=Math.min(1,q*4); } }
         else if(state.intro){ p=(t-m.t)/(m.type==='stroke'?(m.clay?520:420):240); if(p<=0) continue; if(p<1){ moving=true; if(m.type!=='stroke'){ a=p; sc = m.im==='drop' ? 1.35-0.35*easeOutBack(p) : (m.role==='star' ? 1.8-0.8*easeOut(p) : 0.55+0.45*easeOut(p)); } } else p=1; }
         if(o.interactive && !reduce){
           let tx=0,ty=0,tl=0;
