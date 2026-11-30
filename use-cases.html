@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Use cases for small language models · Textile Labs</title>
-<meta name="description" content="What each Loom small language model is good for, which one to pick, and how to run it: private on-device chat, reading pasted text, web search, routing requests and tool gating.">
+<meta name="description" content="What each Loom small language model is good for, which one to pick, and how to run it: a private helper on your device, reading pasted text, web search, sums with a calculator, picking from a tool menu, subject experts, routing requests and tool gating.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@144,900,100&family=Marcellus&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css?v=20261130c">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Textile Labs">
 <meta property="og:title" content="Use cases for small language models · Textile Labs">
-<meta property="og:description" content="What each Loom small language model is good for, which one to pick, and how to run it: private on-device chat, reading pasted text, web search, routing requests and tool gating.">
+<meta property="og:description" content="What each Loom small language model is good for, which one to pick, and how to run it: a private helper on your device, reading pasted text, web search, sums with a calculator, picking from a tool menu, subject experts, routing requests and tool gating.">
 <meta property="og:url" content="https://textilelabs.github.io/use-cases.html">
 <meta property="og:image" content="https://textilelabs.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="The Textile Labs logo, a hand-painted woven square, beside the words Textile Labs">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Use cases for small language models · Textile Labs">
-<meta name="twitter:description" content="What each Loom small language model is good for, which one to pick, and how to run it: private on-device chat, reading pasted text, web search, routing requests and tool gating.">
+<meta name="twitter:description" content="What each Loom small language model is good for, which one to pick, and how to run it: a private helper on your device, reading pasted text, web search, sums with a calculator, picking from a tool menu, subject experts, routing requests and tool gating.">
 <meta name="twitter:image" content="https://textilelabs.github.io/og-image.jpg">
 <style>
 .uc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:46px;padding:20px 5vw 40px;align-items:start;max-width:1320px}
@@ -87,27 +87,46 @@ const M=s=>TLDATA.bySlug(s);
 const ol=a=>'<ol>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
 const code=c=>'<pre><code>'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code><button type="button" data-copy>Copy</button></pre>';
 const JOBS=[
- {id:'assistant',title:'Small, private chat on your device',sum:'None of the Looms is a general assistant, and they aren\'t trying to be. They are small models that answer in a sentence or two, say who they are, and say when a question is something they can\'t know, all without leaving your laptop or phone. That makes them a good offline demo, a way to learn how small models behave, or a starting point for your own app.',
-  picks:['weave-4','swift-mini-2','planck-1-2m'],best:'weave-4',
-  how:[['In your browser',ol(['Open <a href="try.html?model=weave-4">Try a model</a> and pick Weave 4.','Press <b>Load the model</b>. It downloads once (44 MB) and stays cached.','Ask it who it is, what it can\'t do, or about a short text you paste. Nothing you type is sent anywhere.'])],
-       ['Ollama',ol(['Install <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>.','Run this in a terminal:'])+code('ollama run hf.co/textilelabs/Loom-Weave-4:Q4_K_M')],
-       ['On your phone',ol(['Install PocketPal (or another app that runs GGUF models).','Search Hugging Face for <b>textilelabs</b> and download <b>Loom-Weave-4</b>, the Q4_K_M file (44 MB).','Start a chat. The chat template is built in, so there is nothing to set up.'])]],
-  good:['Short replies in plain English','Says when it doesn\'t know, or when a question is about you personally','Usually keeps its identity, even when pasted text tells it otherwise (Weave 4: 127 of 133 on our honesty test)','Works completely offline once downloaded'],
-  careful:['It knows very few facts by itself: treat any fact it states as a guess','Not for writing, advice, maths, code or long conversations','Replies are one or two sentences','Weave 4 did not reach our bars for step-by-step reasoning or long documents']},
- {id:'read',title:'Answer questions about text you paste',sum:'Paste a short passage, then ask about it. The model tries to answer from your text rather than from memory, and does best when the answer is stated plainly.',
-  picks:['weave-4','crucible-preview','tapestry-3'],best:'weave-4',
-  how:[['In your browser',ol(['Open <a href="try.html?model=weave-4">Try a model</a> with Weave 4.','Type <b>Text:</b> followed by your passage, then your question on a new line.','Keep the passage to a few paragraphs.'])+code('Text: The bridge was built in 1891 by Ada Lowe.\nWho built the bridge?')],
-       ['Ollama',ol(['Crucible Preview is our best reader of short passages. Run it with:'])+code('ollama run hf.co/textilelabs/Loom-Crucible-Preview')+ol(['Paste your passage and your question in one message.'])],
-       ['In your app',ol(['Put the passage in the user message, then the question.','Use temperature 0 and repetition penalty 1.0.','Check the answer against the passage before you show it.'])]],
-  good:['Short, tidy passages: a few sentences','Pulling out a name, date or number that is stated plainly','Often says when the answer isn\'t in what you gave it'],
-  careful:['Real web pages and long prose go much worse than short, tidy passages','Long documents: Crucible Preview reads 1,024 tokens at a time','It sometimes repeats a sentence instead of answering precisely','Always check the answer for anything important']},
- {id:'search',title:'Look things up on the web',sum:'The model decides when it needs to look something up and writes the search. A small script runs the search on Wikipedia and hands back one sentence for the model to answer from.',
-  picks:['tapestry-3','weave-4','spark-3-2'],best:'tapestry-3',
-  how:[['In your browser',ol(['Open <a href="try.html?model=weave-4&amp;search=on">Try a model</a> with Weave 4 and switch on <b>Web search</b>.','Ask a factual question, like <b>who wrote Dracula?</b>','You will see each step: the search the model wrote, the sentence the harness found, and the answer it gave from it.'])],
-       ['With the harness',ol(['Install <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> and pull the model:'])+code('ollama pull hf.co/textilelabs/Loom-Tapestry-3')+ol(['Download <b>harness.py</b> from the model\'s <a href="https://huggingface.co/textilelabs/Loom-Tapestry-3" target="_blank" rel="noopener">Hugging Face page</a>. It needs only Python, no extra packages and no API key.','Ask a question:'])+code('python3 harness.py "what is the capital of peru"\npython3 harness.py --show "who wrote hamlet"   # see what it searched')],
-       ['In your app',ol(['When the model writes <code>&lt;lookup&gt;query&lt;/lookup&gt;</code>, run your own search.','Give back one sentence as the result, not a whole page: one sentence doubled the final score.','Never pass back a failed search as a result; the model will answer from the error.'])]],
-  good:['Often knows when a question needs a lookup','Writes short search queries','Answers from the sentence it is given, and says it looked it up'],
-  careful:['At best about half of real questions end up right (Tapestry 3: 12 of 20; Weave 4: 10 of 20)','If the harness hands back the wrong sentence, the answer will be wrong too','The smallest Looms (Swift, Planck) write searches but mostly can\'t read the result','Wikipedia only out of the box; swap in your own search if you need to']},
+ {id:'assistant',title:'A small, private helper on your device',sum:"None of the Looms is a general assistant, but the Loom 4.5 family can do small everyday jobs: write a short email or message, remember what you told it earlier in the chat, say who it is, and say plainly when a question is something it can't know. All of it runs on your laptop or phone, with nothing sent anywhere.",
+  picks:['crucible-4-5','weave-4-5','loom-4-5-flash'],best:'crucible-4-5',
+  how:[['In your browser',ol(['Open <a href="try.html?model=crucible-4-5">Try a model</a> and pick Crucible 4.5.','Press <b>Load the model</b>. It downloads once (81 MB) and stays cached.','Ask it to write a short message, tell it your name and ask later, or ask what it can do. Nothing you type is sent anywhere.'])],
+       ['Ollama',ol(['Install <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>.','Run this in a terminal:'])+code('ollama run hf.co/textilelabs/Loom-Crucible-4.5:Q4_K_M')],
+       ['On your phone',ol(['Install PocketPal (or another app that runs GGUF models).','Search Hugging Face for <b>textilelabs</b> and download <b>Loom-Weave-4.5</b> (44 MB) or <b>Loom-Crucible-4.5</b> (81 MB), the Q4_K_M file.','Start a chat and set repeat penalty to 1.0. The chat template is built in.'])]],
+  good:['Passes all 12 of our everyday checks from real use (Crucible 4.5, Weave 4.5 and Loom 4.5 Flash)','Writes short emails and messages when asked','Remembers what you said earlier in the same chat','Says when a question is about you personally and it can\'t know','Works completely offline once downloaded'],
+  careful:['It knows very few facts by itself: treat any fact it states as a guess, or switch tools on','Short replies; not for long writing, advice or code','At the app default temperature it now and then calls itself "Crucible 4.5" instead of its own name; a fix is coming','Loom 4.5 Flash (22 MB) is the smallest that passes every everyday check, but it reads pasted text poorly']},
+ {id:'read',title:'Answer questions about text you paste',sum:'Paste a passage, then ask about it. Loom 4.5 models answer from your text rather than from memory, and quote the sentence they used before answering, so you can check it.',
+  picks:['crucible-4-5','tapestry-4-5','spark-4-5-xs'],best:'crucible-4-5',
+  how:[['In your browser',ol(['Open <a href="try.html?model=crucible-4-5">Try a model</a> with Crucible 4.5.','Paste your passage, then ask your question on a new line, in one message.','It shows the sentence it used, then its answer.'])+code('The Ardley windmill was built in 1832 by Thomas Fenn.\nWho built it?')],
+       ['Ollama',code('ollama run hf.co/textilelabs/Loom-Crucible-4.5:Q4_K_M')+ol(['Paste your passage and your question in one message.'])],
+       ['In your app',ol(['Put the passage in the user message, then the question.','Use temperature 0 and repetition penalty 1.0.','Show the quoted sentence next to the answer, so people can check it.'])]],
+  good:['Finds the answer in longer text than earlier Looms: Crucible 4.5 reads 2, 5, 12 and 45-sentence texts (68%, 35%, 45%, 40% right)','Quotes the sentence it used before it answers','Uses what you told it over what it "knows" (19 of 30, against 2 of 30 for Weave 4)','Spark 4.5 XS (17.8M) is a surprisingly good reader of short texts for its size'],
+  careful:['Hard, real-world prose is still difficult: 11 of 60 on our natural-text test','It sometimes quotes the wrong sentence: check the quote, not just the answer','2,048 tokens at a time (a few pages)','Always check the answer for anything important']},
+ {id:'search',title:'Look things up on the web',sum:'With tools switched on, the model decides when it needs to look something up and writes the search. A small script runs it on Wikipedia and hands back a short passage; the model answers from it and says it looked it up.',
+  picks:['crucible-4-5','weave-4-5','tapestry-3'],best:'crucible-4-5',
+  how:[['In your browser',ol(['Open <a href="try.html?model=crucible-4-5&amp;search=on">Try a model</a> with Crucible 4.5 and switch on <b>Tools</b>.','Ask a factual question, like <b>what is the capital of peru?</b>','You will see each step: the search the model wrote, the passage that came back, and the answer it gave from it.'])],
+       ['With the harness',ol(['Install <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> and pull the model:'])+code('ollama pull hf.co/textilelabs/Loom-Crucible-4.5:Q4_K_M')+ol(['Download <b>harness.py</b> from the model\'s <a href="https://huggingface.co/textilelabs/Loom-Crucible-4.5" target="_blank" rel="noopener">Hugging Face page</a>. It needs only Python, no extra packages and no API key.','Ask a question:'])+code('python3 harness.py "what is the capital of peru"\npython3 harness.py --show "who wrote hamlet"   # see what it searched and read')],
+       ['In your app',ol(['When the model writes <code>&lt;lookup&gt;query&lt;/lookup&gt;</code>, run your own search.','Give back a short passage as the result, not a whole page.','Never pass back a failed search as a result; the model will answer from the error.'])]],
+  good:['Searches for the subject, not your whole question','Reads longer passages than earlier Looms, so the right answer survives more of the page','Says it looked it up, and never claims a lookup it didn\'t make (16 of 16)'],
+  careful:['About half of real questions end up right end to end (Crucible 4.5: 9 of 20; Tapestry 3, our older best: 12 of 20)','If the search brings back the wrong page, the answer will be wrong too','Wikipedia only out of the box; swap in your own search if you need to']},
+ {id:'calc',title:'Do sums you can trust',sum:'Loom 4.5 models don\'t guess at arithmetic. With tools on they write the sum for a real calculator, and the harness (or the try page) works it out and hands back the answer.',
+  picks:['crucible-4-5','spark-4-5','spark-4-5-xs'],best:'crucible-4-5',
+  how:[['In your browser',ol(['Open <a href="try.html?model=spark-4-5&amp;search=on">Try a model</a> with Spark 4.5 (26 MB) and switch on <b>Tools</b>.','Ask <b>what\'s 15% of 1150?</b>','You will see the sum it wrote and the calculator\'s answer.'])],
+       ['With the harness',code('python3 harness.py "what\'s 15% of 1150"')],
+       ['In your app',ol(['Use the Loom chat format with tools on:'])+code('<tools:on>\n<user>\nwhat\'s 15% of 1150?\n<|eot|>\n<loom>\n')+ol(['When it writes <code>&lt;tool&gt;calc 15 / 100 * 1150&lt;/tool&gt;</code>, evaluate the sum safely and pass the result back.'])]],
+  good:['Writes the right sum: Crucible 4.5 40 of 40 on held-out sums, Spark 4.5 39 of 40, Spark 4.5 XS 39 of 40','Percentages, division and mixed sums','The arithmetic itself is done by a real calculator, so it is exact'],
+  careful:['With tools off, the smallest ones still guess (Spark 4.5 XS once said 2 + 2 = 2)','Read the sum it wrote before trusting the answer for anything important']},
+ {id:'menu',title:'Pick a tool from your app\'s menu',sum:'Give a Loom 4.5 model the list of actions your app can take, and a request. It quotes the line from your list that fits, and the harness turns that into the action to run.',
+  picks:['crucible-4-5','tapestry-4-5','weave-4-5'],best:'crucible-4-5',
+  how:[['With the harness',ol(['Download <b>harness.py</b> from <a href="https://huggingface.co/textilelabs/Loom-Crucible-4.5" target="_blank" rel="noopener">Loom Crucible 4.5</a>.','Call <code>pick_tool()</code> with your list of actions and the user\'s request. It matches the line the model quoted and returns the action.'])],
+       ['In your app',ol(['List your actions, one per line, each with a short description, then the request.','Match the line the model quotes against your list, rather than trusting the tool name it writes.','Confirm the choice with the user before running anything that matters.'])]],
+  good:['Works with your own list: no retraining','Picks the right action 25 of 45 times on our held-out menus (Crucible 4.5, via the harness)'],
+  careful:['It often copies the tool name wrongly: match the quoted line instead (that is what <code>pick_tool()</code> does)','Not reliable enough to run actions unattended; ask before acting','The smaller Looms (Spark 4.5 XS, Loom 4.5 Flash) rarely get menus right']},
+ {id:'expert',title:'Ask a small expert on one subject',sum:'A Loom Connoisseur is Loom Crucible 4.5 plus one notes file on a single subject. It finds the notes that answer your question, quotes them with their source, and says when something isn\'t in its notes. With the Connoisseur Maker you can make your own from your documents or Wikipedia topics.',
+  picks:['connoisseur-of-biology','connoisseur-of-physics','connoisseur-of-wwii-history'],best:'connoisseur-of-biology',
+  how:[['The Loom runtime',ol(['Install the runtime (Python only):'])+code('pip install https://huggingface.co/textilelabs/Loom-Runtime/resolve/main/loom_runtime-1.0.0-py3-none-any.whl\nloom run biology')+ol(['It downloads Crucible 4.5 and the notes once, then you chat. Other apps can use it at <code>http://127.0.0.1:11435</code>.'])],
+       ['The Connoisseur Maker',ol(['Download the <a href="https://huggingface.co/textilelabs/Loom-Connoisseur-Maker" target="_blank" rel="noopener">Loom Connoisseur Maker</a>.','Choose <b>Get connoisseurs from Hugging Face</b>, or make your own from your files or Wikipedia topics.'])]],
+  good:['Six ready to use: astronomy, biology, chemistry, physics, computing and WWII history','Shows where every answer came from','Says "that isn\'t in my notes" instead of guessing (caught 16 of 20 missing answers across the six)','Runs on your CPU, offline, about 5 seconds a question'],
+  careful:['Answers look-up questions; it quotes sentences rather than explaining in its own words','About half of everyday-worded fact questions come out right (58 of 84 across the six fields)','Plain Ollama and phone apps can\'t run a connoisseur: it needs the runtime or the Maker']},
  {id:'route',title:'Route requests inside an app',sum:'Give Router 1 a user\'s message and it names the tool that should handle it, in a single token: search, calculator, weather, reminder, email and 12 more.',
   picks:['router-1'],best:'router-1',
   how:[['In your browser',ol(['Open <a href="try.html?model=router-1">Try a model</a> and pick Router 1 (2.9 MB).','Type a request and see which route it picks.'])],
@@ -122,17 +141,13 @@ const JOBS=[
        ['In your app',ol(['Send the same prompt format as Router 1:'])+code('<user>\n{message}\n<|eot|>\n<loom>\n')+ol(['It returns <code>&lt;tool&gt;</code> or <code>&lt;none&gt;</code>. On <code>&lt;tool&gt;</code>, hand over to Router 1 to pick which one.'])]],
   good:['96% right on unseen requests, and 96.6% on SNIPS','22,392 parameters: small enough to embed in an app','Runs in well under a millisecond'],
   careful:['Questions about the user personally ("what\'s my sister\'s name") are its weak spot: it may say a tool is needed']},
- {id:'tiny',title:'Tiny helpers for phones and small devices',sum:'Models under two megabytes that say who they are, decline what they can\'t know, and write calculator, date and search calls for your app to run. Treat them as experiments in how small a useful model can be, not as finished products.',
-  picks:['planck-1-2m','planck-600k','planck-300k','swift-micro-2'],best:'planck-1-2m',
-  how:[['In your browser',ol(['Open <a href="try.html?model=planck-1-2m">Try a model</a> and pick Planck 1.2M (1.3 MB).'])],
-       ['Ollama',code('ollama run hf.co/textilelabs/Loom-Planck-1.2m:Q4_K_M')],
+ {id:'tiny',title:'Tiny helpers for phones and small devices',sum:'Models of a few megabytes or less that say who they are, decline what they can\'t know, and write calculator, date and search calls for your app to run. Treat them as experiments in how small a useful model can be, not as finished products.',
+  picks:['swift-mini-3','swift-micro-3','planck-1-2m'],best:'swift-mini-3',
+  how:[['In your browser',ol(['Open <a href="try.html?model=swift-mini-3">Try a model</a> and pick Swift Mini 3 (4.2 MB).'])],
+       ['Ollama',code('ollama run hf.co/textilelabs/Loom-Swift-Mini-3')],
        ['In your app',ol(['Use the Loom chat format, with tools on if you want it to write calls:'])+code('<tools:on>\n<user>\nwhat\'s 15% of 840?\n<|eot|>\n<loom>\n')+ol(['Run the call it writes, like <code>&lt;tool&gt;calc 15 * 840 / 100&lt;/tool&gt;</code>, and show the result.','The Hugging Face repo includes <b>harness.py</b>, which runs search, calculator and date calls for you.'])]],
-  good:['Declines facts it can\'t check: 20 of 20 for Planck 1.2M','Says who it is and what it can\'t know about you','Under 1 MB on a phone (Planck 1.2M at Q4_K_M)'],
-  careful:['Its calculator calls are right about a third of the time: read the call before trusting it','It cannot extract details or redact personal data','Ignore "(sure)": it is not a reliable confidence signal at this size']},
- {id:'next',title:'Coming with the 4.5 family',sum:'The next Looms are built for the jobs above that today\'s models find hardest: reading longer text you paste, picking from a list of tools you define, and following small rules from a few examples.',
-  picks:['crucible-4-5','weave-4-5','spark-4-5','loom-4-5-flash'],next:true,
-  how:[['What to expect',ol(['Seven sizes, from 11 to 130 million parameters, all from one training run.','The same chat format, so anything built for today\'s Looms will work.','Bars for reading, tool use and honesty are set before training; we will publish the misses too.'])+'<p style="margin:10px 0 0"><a href="research.html#next">Read the plan on our research page</a></p>']],
-  good:[],careful:[]}
+  good:['Swift Mini 3: 117 of 133 on our honesty test in 2 million parameters','Says who it is and what it can\'t know about you','Planck 1.2M declines facts it can\'t check (20 of 20) and is under 1 MB on a phone'],
+  careful:['They cannot read pasted text or search results reliably: too small','Read any calculator call before trusting it','Ignore "(sure)": it is not a reliable confidence signal at this size']}
 ];
 const idx=document.getElementById('index'), box=document.getElementById('jobs');
 JOBS.forEach((j,n)=>{
@@ -144,7 +159,7 @@ JOBS.forEach((j,n)=>{
     '<h3>How to use it</h3><div class="how"><div role="tablist">'+j.how.map((h,k)=>'<button role="tab" aria-selected="'+(k===0)+'" id="tab-'+j.id+k+'" aria-controls="pan-'+j.id+k+'">'+h[0]+'</button>').join('')+'</div>'+
     j.how.map((h,k)=>'<div role="tabpanel" id="pan-'+j.id+k+'" aria-labelledby="tab-'+j.id+k+'"'+(k?' hidden':'')+'>'+h[1]+'</div>').join('')+'</div>'+
     (j.good.length?'<div class="pair"><div class="good"><h3>Works well</h3><ul>'+j.good.map(x=>'<li>'+x+'</li>').join('')+'</ul></div><div class="careful"><h3>Watch out</h3><ul>'+j.careful.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div>':'')+
-    (tryM&&!j.next?'<div class="cta"><a href="try.html?model='+tryM.slug+(j.id==='search'?'&amp;search=on':'')+'">Try '+tryM.name+(j.id==='search'?' with web search':'')+' in your browser</a>'+(lead.url?'<a class="quiet" href="'+lead.url+'" target="_blank" rel="noopener">'+lead.name+' on Hugging Face ↗</a>':'')+'</div>':'')+'</div>';
+    (tryM&&!j.next?'<div class="cta"><a href="try.html?model='+tryM.slug+(j.id==='search'||j.id==='calc'?'&amp;search=on':'')+'">Try '+tryM.name+(j.id==='search'?' with web search':'')+' in your browser</a>'+(lead.url?'<a class="quiet" href="'+lead.url+'" target="_blank" rel="noopener">'+lead.name+' on Hugging Face ↗</a>':'')+'</div>':'')+'</div>';
   box.appendChild(el);
   requestAnimationFrame(()=>{ const mix=TLDATA.MIX[lead.line]; TL.paintSwatch(el.querySelector('canvas.band'),{mix,cell:8,seed:n*7+3,ground:mix.ground||'#F1DFCB'});
     el.querySelectorAll('.pick canvas').forEach(c=>{ const m=M(c.closest('.pick').dataset.slug); TL.paintSwatch(c,{mix:TLDATA.MIX[m.line],cell:8,seed:m.name.length*3,ground:'#F1DFCB',w:46,h:46}); }); });

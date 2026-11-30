@@ -30,13 +30,11 @@
     '.lc-later:hover{opacity:1}',
     '.lc-close{position:absolute;top:8px;right:12px;background:none;border:0;font:400 28px/1 var(--sans);cursor:pointer;opacity:.65;color:var(--ink)}',
     '.lc-close:hover{opacity:1}',
-    '.lc-tag{display:inline-flex;align-items:center;gap:9px;font:600 13.5px var(--sans);color:var(--ink);background:var(--card);border:1px solid rgba(29,40,71,.16);',
-    'border-radius:999px;padding:6px 14px 6px 6px;cursor:pointer;box-shadow:0 10px 22px -16px rgba(29,40,71,.6);transition:transform .25s,border-color .25s,box-shadow .25s}',
-    '.lc-tag:hover,.lc-tag:focus-visible{transform:translateY(-2px);border-color:rgba(181,55,44,.55);box-shadow:0 14px 26px -16px rgba(29,40,71,.7)}',
-    /* a small woven swatch: navy warp over copper and sand weft (2026-11-29, replaces the diagonal stripes) */
-    '.lc-tag i{width:24px;height:24px;flex:none;display:inline-block;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 0 0 1px rgba(29,40,71,.2);background:',
-    'repeating-linear-gradient(90deg,rgba(29,40,71,.88) 0 3px,transparent 3px 6px),repeating-linear-gradient(0deg,#B4683D 0 3px,#D9A878 3px 6px)}',
-    '.lc-tag b{background:var(--thread);color:#FBF3EA;font:700 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px}',
+    /* a text link like "See the models" beside it (2026-11-30): same weight and underline, but the underline is the red thread and a small NEW sits before it */
+    '.lc-tag{display:inline-flex;align-items:baseline;gap:8px;font:600 16px var(--sans);color:var(--ink);background:none;border:0;padding:0 0 4px;cursor:pointer;',
+    'border-bottom:1.5px solid var(--thread);transition:color .25s}',
+    '.lc-tag:hover,.lc-tag:focus-visible{color:var(--thread)}',
+    '.lc-tag b{color:var(--thread);font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;position:relative;top:-1px}',
     '.lc-tag em{font-style:normal;opacity:.55;transition:transform .25s,opacity .25s}',
     '.lc-tag:hover em,.lc-tag:focus-visible em{transform:translateX(3px);opacity:1}',
     'html.lc-lock,html.lc-lock body{overflow:hidden!important;overscroll-behavior:none}',
@@ -92,7 +90,7 @@
   var cta = document.querySelector('.hero .cta');
   if (cta) {
     var tag = document.createElement('button'); tag.type = 'button'; tag.className = 'lc-tag primary';
-    tag.innerHTML = '<i aria-hidden="true"></i><b>New</b><span>Loom Connoisseurs</span><em aria-hidden="true">&rarr;</em>';
+    tag.innerHTML = '<b>New</b><span>Loom Connoisseurs</span><em aria-hidden="true">&rarr;</em>';
     tag.setAttribute('aria-label', 'New: Loom Connoisseurs. Open the announcement');
     tag.addEventListener('click', open);
     var old = cta.querySelector('a.primary');
