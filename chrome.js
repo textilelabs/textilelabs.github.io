@@ -8,16 +8,16 @@ const chev='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><
 const MARK='<img class="mark" src="mark.png" alt="" width="34" height="34">';
 const nav=document.querySelector('[data-nav]');
 // live download counter: digit wheels like a loom's pick counter, centred in the top bar between About and Models
-const DL='<a class="dl" id="dlCount" href="https://huggingface.co/textilelabs" target="_blank" rel="noopener" hidden title="Total downloads of every Loom on Hugging Face, all time. Checked every hour.">'+
+const DL='<a class="dl" id="dlCount" href="https://huggingface.co/textilelabs" target="_blank" rel="noopener" hidden title="Total downloads of every Loom on Hugging Face, all time. Checked every few minutes.">'+
   '<span class="dlNum" aria-hidden="true"></span><small>Total downloads</small></a>';
 const link=(k,t)=>'<li><a href="'+(k==='news'?PAGES.home+'#news':PAGES[k])+'"'+(here===k?' aria-current="page"':'')+'>'+t+'</a></li>';
 if(nav) nav.outerHTML='<a class="skip" href="#main">Skip to content</a><nav class="nav'+(nav.dataset.extra?' '+nav.dataset.extra:'')+'" aria-label="Main"><div class="navL"><a class="brand" href="'+PAGES.home+'" aria-label="Textile Labs, home">'+MARK+'<span>Textile Labs</span></a><ul class="navSub">'+link('research','Research')+link('about','About')+'</ul></div>'+DL+'<div class="navR"><ul>'+
   [['models','Models'],['usecases','Use cases'],['try','Try a model'],['timeline','Timeline'],['news','News']].map(([k,t])=>link(k,t)).join('')+'</ul></div></nav>';
 // Live download counter (nav only): all-time downloads of every textilelabs model, read from the public Hugging Face API.
-// Cached for an hour in this browser, re-checked every hour while the page is open; stays hidden if the API can't be reached.
+// Cached for 5 minutes in this browser, re-checked every 5 minutes while the page is open and when the tab comes back into view; stays hidden if the API can't be reached.
 (function(){
   const el=document.getElementById('dlCount'); if(!el) return;
-  const num=el.querySelector('.dlNum'), KEY='tl-dl-v1', HOUR=36e5;
+  const num=el.querySelector('.dlNum'), KEY='tl-dl-v1', EVERY=5*6e4;   // re-check every 5 minutes (was 1 hour)
   const API='https://huggingface.co/api/models?author=textilelabs&limit=500&expand[]=downloadsAllTime';
   const fmt=n=>n.toLocaleString('en-GB');
   function show(n){
@@ -36,7 +36,7 @@ if(nav) nav.outerHTML='<a class="skip" href="#main">Skip to content</a><nav clas
   async function check(force){
     const c=read();
     if(c&&c.n) show(c.n);
-    if(!force&&c&&Date.now()-c.t<HOUR) return;
+    if(!force&&c&&Date.now()-c.t<EVERY) return;
     try{
       const r=await fetch(API,{cache:'no-store'}); if(!r.ok) return;
       const n=(await r.json()).reduce((a,m)=>a+(m.downloadsAllTime||0),0); if(!n) return;
@@ -44,7 +44,8 @@ if(nav) nav.outerHTML='<a class="skip" href="#main">Skip to content</a><nav clas
       show(n);
     }catch(_){}
   }
-  check(false); setInterval(()=>check(true),HOUR);
+  check(false); setInterval(()=>check(true),EVERY);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) check(false); });   // coming back to the tab checks again if it's been 5 minutes
 })();
 const ft=document.querySelector('[data-footer]');
 if(ft){ const L=window.TLDATA?TLDATA.LINES:[];
