@@ -7,11 +7,12 @@ const chev='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><
 // the mark: a small woven square, one red thread through it
 const MARK='<img class="mark" src="mark.png" alt="" width="34" height="34">';
 const nav=document.querySelector('[data-nav]');
+// live download counter: digit wheels like a loom's pick counter, sits just left of Models
+const DL='<a class="dl" id="dlCount" href="https://huggingface.co/textilelabs" target="_blank" rel="noopener" hidden title="Total downloads of every Loom on Hugging Face, all time. Checked every hour.">'+
+  '<span class="dlNum" aria-hidden="true"></span><small>Hugging Face downloads</small></a>';
 const link=(k,t)=>'<li><a href="'+(k==='news'?PAGES.home+'#news':PAGES[k])+'"'+(here===k?' aria-current="page"':'')+'>'+t+'</a></li>';
-if(nav) nav.outerHTML='<a class="skip" href="#main">Skip to content</a><nav class="nav'+(nav.dataset.extra?' '+nav.dataset.extra:'')+'" aria-label="Main"><div class="navL"><a class="brand" href="'+PAGES.home+'" aria-label="Textile Labs, home">'+MARK+'<span>Textile Labs</span></a><ul class="navSub">'+link('research','Research')+link('about','About')+'</ul></div><ul>'+
-  [['models','Models'],['usecases','Use cases'],['try','Try a model'],['timeline','Timeline'],['news','News']].map(([k,t])=>link(k,t)).join('')+'</ul>'+
-  '<a class="dl" id="dlCount" href="https://huggingface.co/textilelabs" target="_blank" rel="noopener" hidden title="Total downloads of every Loom on Hugging Face, all time. Checked every hour.">'+
-  '<span class="dlWeave" aria-hidden="true"></span><span class="dlText"><b class="dlNum">0</b><small><i class="dlLive" aria-hidden="true"></i>Hugging Face downloads</small></span></a></nav>';
+if(nav) nav.outerHTML='<a class="skip" href="#main">Skip to content</a><nav class="nav'+(nav.dataset.extra?' '+nav.dataset.extra:'')+'" aria-label="Main"><div class="navL"><a class="brand" href="'+PAGES.home+'" aria-label="Textile Labs, home">'+MARK+'<span>Textile Labs</span></a><ul class="navSub">'+link('research','Research')+link('about','About')+'</ul></div><div class="navR">'+DL+'<ul>'+
+  [['models','Models'],['usecases','Use cases'],['try','Try a model'],['timeline','Timeline'],['news','News']].map(([k,t])=>link(k,t)).join('')+'</ul></div></nav>';
 // Live download counter (nav only): all-time downloads of every textilelabs model, read from the public Hugging Face API.
 // Cached for an hour in this browser, re-checked every hour while the page is open; stays hidden if the API can't be reached.
 (function(){
@@ -19,13 +20,17 @@ if(nav) nav.outerHTML='<a class="skip" href="#main">Skip to content</a><nav clas
   const num=el.querySelector('.dlNum'), KEY='tl-dl-v1', HOUR=36e5;
   const API='https://huggingface.co/api/models?author=textilelabs&limit=500&expand[]=downloadsAllTime';
   const fmt=n=>n.toLocaleString('en-GB');
-  let shown=0;
   function show(n){
-    const label=fmt(n)+' downloads of our models on Hugging Face, all time';
-    el.setAttribute('aria-label',label); el.hidden=false;
-    const from=shown, t0=performance.now(), dur=from?600:1400, still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-    shown=n; if(still||from===n){ num.textContent=fmt(n); return; }
-    (function step(t){ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); num.textContent=fmt(Math.round(from+(n-from)*e)); if(k<1) requestAnimationFrame(step); })(t0);
+    el.setAttribute('aria-label',fmt(n)+' downloads of our models on Hugging Face, all time'); el.hidden=false;
+    const txt=fmt(n);
+    if(num.dataset.v!==txt){
+      // rebuild the wheels if the number of characters changed, then roll every digit to its place
+      if(!num.dataset.v||num.dataset.v.length!==txt.length)
+        num.innerHTML=[...txt].map(ch=>/\d/.test(ch)?'<span class="dlW"><span class="dlS">'+'0123456789'.split('').map(d=>'<i>'+d+'</i>').join('')+'</span></span>':'<span class="dlSep">'+ch+'</span>').join('');
+      num.dataset.v=txt;
+      const wheels=num.querySelectorAll('.dlS'); let k=0;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>[...txt].forEach(ch=>{ if(/\d/.test(ch)){ wheels[k].style.transform='translateY(-'+(+ch)+'0%)'; k++; } })));
+    }
   }
   function read(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){ return null; } }
   async function check(force){
