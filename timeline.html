@@ -77,7 +77,7 @@
 <div class="tl" id="tl"><div class="spool" aria-hidden="true"><i id="spool"></i></div></div>
 </main>
 <div data-footer></div>
-<script src="data.js?v=20261129"></script><script src="painter.js?v=20261129"></script><script src="chrome.js"></script>
+<script src="data.js?v=20261130"></script><script src="painter.js?v=20261130"></script><script src="chrome.js"></script>
 <script>
 const {LINES,MIX,LINE_COL}=TLDATA, all=TLDATA.all(), tl=document.getElementById('tl');
 const released=all.filter(m=>m.date).sort((a,b)=>a.date.localeCompare(b.date)||a.params-b.params);
@@ -86,7 +86,7 @@ const fmt=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'
 const mon=d=>new Date(d).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
 const words=n=>n>=1?(Math.round(n*10)/10)+' million':Math.round(n*1000)+' thousand';
 const minP=Math.min(...released.map(m=>m.params)), maxP=Math.max(...released.map(m=>m.params));
-document.getElementById('facts').innerHTML='<span><b>'+released.length+'</b>Looms released</span><span>From <b style="margin-left:4px">'+words(minP)+'</b>to <b style="margin-left:6px">'+words(maxP)+'</b>parameters</span><span><b>'+next.length+'</b>more coming soon</span>';
+document.getElementById('facts').innerHTML='<span><b>'+released.length+'</b>Looms released</span><span>From <b style="margin-left:4px">'+words(minP)+'</b>to <b style="margin-left:6px">'+words(maxP)+'</b>parameters</span>'+(next.length?'<span><b>'+next.length+'</b>more coming soon</span>':'');
 const bar=p=>Math.max(4,Math.min(100,(Math.log10(p*1e6)-4)/(Math.log10(2e8)-4)*100));
 let lastMon='', side=0;
 function card(m,isNext){
