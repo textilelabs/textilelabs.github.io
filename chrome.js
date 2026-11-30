@@ -9,7 +9,38 @@ const MARK='<img class="mark" src="mark.png" alt="" width="34" height="34">';
 const nav=document.querySelector('[data-nav]');
 const link=(k,t)=>'<li><a href="'+(k==='news'?PAGES.home+'#news':PAGES[k])+'"'+(here===k?' aria-current="page"':'')+'>'+t+'</a></li>';
 if(nav) nav.outerHTML='<a class="skip" href="#main">Skip to content</a><nav class="nav'+(nav.dataset.extra?' '+nav.dataset.extra:'')+'" aria-label="Main"><div class="navL"><a class="brand" href="'+PAGES.home+'" aria-label="Textile Labs, home">'+MARK+'<span>Textile Labs</span></a><ul class="navSub">'+link('research','Research')+link('about','About')+'</ul></div><ul>'+
-  [['models','Models'],['usecases','Use cases'],['try','Try a model'],['timeline','Timeline'],['news','News']].map(([k,t])=>link(k,t)).join('')+'</ul></nav>';
+  [['models','Models'],['usecases','Use cases'],['try','Try a model'],['timeline','Timeline'],['news','News']].map(([k,t])=>link(k,t)).join('')+'</ul>'+
+  '<a class="dl" id="dlCount" href="https://huggingface.co/textilelabs" target="_blank" rel="noopener" hidden title="Total downloads of every Loom on Hugging Face, all time. Checked every hour.">'+
+  '<span class="dlWeave" aria-hidden="true"></span><span class="dlText"><b class="dlNum">0</b><small><i class="dlLive" aria-hidden="true"></i>Hugging Face downloads</small></span></a></nav>';
+// Live download counter (nav only): all-time downloads of every textilelabs model, read from the public Hugging Face API.
+// Cached for an hour in this browser, re-checked every hour while the page is open; stays hidden if the API can't be reached.
+(function(){
+  const el=document.getElementById('dlCount'); if(!el) return;
+  const num=el.querySelector('.dlNum'), KEY='tl-dl-v1', HOUR=36e5;
+  const API='https://huggingface.co/api/models?author=textilelabs&limit=500&expand[]=downloadsAllTime';
+  const fmt=n=>n.toLocaleString('en-GB');
+  let shown=0;
+  function show(n){
+    const label=fmt(n)+' downloads of our models on Hugging Face, all time';
+    el.setAttribute('aria-label',label); el.hidden=false;
+    const from=shown, t0=performance.now(), dur=from?600:1400, still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    shown=n; if(still||from===n){ num.textContent=fmt(n); return; }
+    (function step(t){ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); num.textContent=fmt(Math.round(from+(n-from)*e)); if(k<1) requestAnimationFrame(step); })(t0);
+  }
+  function read(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){ return null; } }
+  async function check(force){
+    const c=read();
+    if(c&&c.n) show(c.n);
+    if(!force&&c&&Date.now()-c.t<HOUR) return;
+    try{
+      const r=await fetch(API,{cache:'no-store'}); if(!r.ok) return;
+      const n=(await r.json()).reduce((a,m)=>a+(m.downloadsAllTime||0),0); if(!n) return;
+      try{ localStorage.setItem(KEY,JSON.stringify({n,t:Date.now()})); }catch(_){}
+      show(n);
+    }catch(_){}
+  }
+  check(false); setInterval(()=>check(true),HOUR);
+})();
 const ft=document.querySelector('[data-footer]');
 if(ft){ const L=window.TLDATA?TLDATA.LINES:[];
   ft.outerHTML='<footer class="site"><div class="f-brand">'+MARK+'Textile Labs</div><div class="f-rows">'+
