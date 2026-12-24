@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Try a small language model in your browser · Textile Labs</title>
-<meta name="description" content="Chat with a small language model running entirely in your browser, no install and no account. Try Crucible 4.5, Weave 4.5, Spark 4.5, Router 1, Atom and more, with or without web search.">
+<meta name="description" content="Chat with a small language model running entirely in your browser, no install and no account. Try Crucible 4.5, Weave 4.5, Spark 4.5, Router 2, Atom and more, with or without web search.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@144,900,100&family=Marcellus&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css?v=20261130c">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Textile Labs">
 <meta property="og:title" content="Try a small language model in your browser · Textile Labs">
-<meta property="og:description" content="Chat with a small language model running entirely in your browser, no install and no account. Try Crucible 4.5, Weave 4.5, Spark 4.5, Router 1, Atom and more, with or without web search.">
+<meta property="og:description" content="Chat with a small language model running entirely in your browser, no install and no account. Try Crucible 4.5, Weave 4.5, Spark 4.5, Router 2, Atom and more, with or without web search.">
 <meta property="og:url" content="https://textilelabs.github.io/try.html">
 <meta property="og:image" content="https://textilelabs.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="The Textile Labs logo, a hand-painted woven square, beside the words Textile Labs">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Try a small language model in your browser · Textile Labs">
-<meta name="twitter:description" content="Chat with a small language model running entirely in your browser, no install and no account. Try Crucible 4.5, Weave 4.5, Spark 4.5, Router 1, Atom and more, with or without web search.">
+<meta name="twitter:description" content="Chat with a small language model running entirely in your browser, no install and no account. Try Crucible 4.5, Weave 4.5, Spark 4.5, Router 2, Atom and more, with or without web search.">
 <meta name="twitter:image" content="https://textilelabs.github.io/og-image.jpg">
 <style>
 /* this page is a tool: a shorter header, and the whole workbench fits the window */
@@ -136,10 +136,10 @@ send_message(person, text): send someone a text message</textarea><small>Type a 
 </div>
 </main>
 <div data-footer></div>
-<script src="data.js?v=20261130c"></script><script src="painter.js?v=20261130c"></script><script src="chrome.js?v=20261130e"></script>
+<script src="data.js?v=20261224"></script><script src="painter.js?v=20261130c"></script><script src="chrome.js?v=20261130e"></script>
 <script type="module">
 const WL='https://cdn.jsdelivr.net/npm/@wllama/wllama@3.8.1';
-const order=['crucible-4-5','tapestry-4-5','weave-4-5','spark-4-5','tapestry-3-flash','swift-mini-3','planck-1-2m','router-1','atom'];
+const order=['crucible-4-5','tapestry-4-5','weave-4-5','spark-4-5','tapestry-3-flash','swift-mini-3','planck-1-2m','router-2','atom'];
 // Which Looms were trained to write <lookup> calls, and which harness.py their repo ships:
 //  finder  = the Weave 4 / Spark 3 / Swift 2 harness (searches the query and the subject, hands back ONE sentence)
 //  summary = the Tapestry 3 Flash harness (top hit's summary, first two sentences)
@@ -171,7 +171,7 @@ const EX={chat:['Who are you?','What can\'t you do?','Text: The bridge was built
   crucible:['Who are you?','What is 2+2?','Write a short email telling the team the meeting moved to Friday','My name is Sam.','What is my name?','Text: The bridge was built in 1891 by Ada Lowe. Who built the bridge?','What is my dog called?'],
   crucibleTools:['What is 15% of 1150?','Work out 482 times 539','Who wrote Dracula?','Where is Lisbon?','What can you do?'],
   menu:['Put the heating up to 21','Add eggs to the shopping list','Text Sam that I am running late','Turn the kitchen lights down to 30','Start a 12 minute timer','Book me a haircut'],
-  route:['remind me to call mum at 6','whats the weather in leeds tomorrow','play some jazz','whats my sisters name','convert 30 miles to km'],
+  route:['add milk to my shopping list','whats the weather in leeds tomorrow','play some jazz','whats my sisters name','convert 30 miles to km'],
   gate:['whats the weather in leeds','who are you','convert 30 miles to km','i had a rough day']};
 const mode=m=>m.demoMode||'chat';
 const searching=()=>!!(loaded&&NET[loaded.slug]&&net.checked&&mode(loaded)==='chat');
@@ -191,12 +191,12 @@ function examples(m){ let ex=EX[mode(m)]; const sp=NET[m.slug]||{};
   $('examples').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ q.value=ex[i]; if(!q.disabled) q.focus(); }); }
 function add(cls,text){ const d=document.createElement('div'); d.className='msg '+cls; d.textContent=text; log.appendChild(d); log.scrollTop=log.scrollHeight; return d; }
 function setReady(on){ q.disabled=!on; send.disabled=!on; }
-const intro={chat:'Ask it something.',route:'Type a request. Router 1 answers with one label: the tool that should handle it.',gate:'Type a request. Atom answers one question: does this need a tool?'};
+const intro={chat:'Ask it something.',route:'Type a request. Router 2 answers with one label: the tool that should handle it.',gate:'Type a request. Atom answers one question: does this need a tool?'};
 const netNote2='Tools are on: it can search Wikipedia and use a calculator, and you will see each step the harness takes. Each question is asked fresh (it is more reliable that way); switch tools off to chat with memory. Only search words leave your device.';
 const netNote='Web search is on. When the model decides it needs to look something up, it writes a search; this page runs it on Wikipedia and hands back a short passage, exactly as the harness.py in its repo does. You will see each step. Only the search words leave your device, and each question is asked fresh.';
 function placeholder(m){ if((NET[m.slug]||{}).menu&&menuOn.checked){ q.placeholder='Type a request for your app, like "put the heating up to 21"'; return; }
   if((NET[m.slug]||{}).memory){ q.placeholder=net.checked?'Ask a question or a sum, like "what is 15% of 1150?"':'Chat, ask for a short email, or paste a text and ask about it'; return; }
-  q.placeholder=mode(m)!=='chat'?'Type a request, like "remind me to call mum at 6"':(NET[m.slug]&&net.checked?'Ask a factual question, like "who wrote Dracula?"':'Ask something, or paste a short text and ask about it'); }
+  q.placeholder=mode(m)!=='chat'?'Type a request, like "whats the weather in leeds tomorrow"':(NET[m.slug]&&net.checked?'Ask a factual question, like "who wrote Dracula?"':'Ask something, or paste a short text and ask about it'); }
 function select(m){ cur=m; document.querySelectorAll('.tagBtn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.slug===m.slug)));
   $('cName').textContent='Loom '+m.name; $('cInfo').textContent=m.size+' parameters, '+size(m)+' download';
   $('netWrap').hidden=!NET[m.slug]; const sp=NET[m.slug]||{}; $('menuWrap').hidden=!sp.menu; if(!sp.menu) menuOn.checked=false; $('menuBox').hidden=!(sp.menu&&menuOn.checked);
@@ -244,7 +244,7 @@ async function decide(text){ // Router and Atom: one token, shown as a label
   try{ await wllama.createCompletion({prompt:'<user>\n'+text+'\n<|eot|>\n<loom>\n',max_tokens:2,temperature:0,stream:true,abortSignal:ac.signal,onData:ch=>{ raw+=(ch.choices&&ch.choices[0]&&ch.choices[0].text)||''; if(/<[^>]+>/.test(raw)) ac.abort(); }}); }catch(e){ if(e.name!=='AbortError') throw e; }
   const tok=(raw.match(/<[^>]+>/)||[raw.trim()])[0]; const d=document.createElement('div'); d.className='msg verdict';
   if(mode(loaded)==='route'){ const r=(tok.match(/route:(\w+)/)||[])[1]; const R=ROUTES[r]||[tok||'No answer','']; d.innerHTML='<code>'+esc(tok)+'</code><b>'+R[0]+'</b><span>'+R[1]+'</span>'; }
-  else { const yes=tok.includes('tool'); d.innerHTML='<code>'+esc(tok)+'</code><b>'+(yes?'Needs a tool':'No tool needed')+'</b><span>'+(yes?'Hand it to something that picks the tool, like Router 1.':'Answer it directly; no search or tool call.')+'</span>'; }
+  else { const yes=tok.includes('tool'); d.innerHTML='<code>'+esc(tok)+'</code><b>'+(yes?'Needs a tool':'No tool needed')+'</b><span>'+(yes?'Hand it to something that picks the tool, like Router 2.':'Answer it directly; no search or tool call.')+'</span>'; }
   log.appendChild(d); log.scrollTop=log.scrollHeight;
 }
 function step(html,fail){ const d=document.createElement('div'); d.className='msg step'+(fail?' fail':''); d.innerHTML=html; log.appendChild(d); log.scrollTop=log.scrollHeight; return d; }

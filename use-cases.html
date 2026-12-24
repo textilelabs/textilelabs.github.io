@@ -81,7 +81,7 @@
 <div class="uc"><nav class="index" id="index" aria-label="Jobs"><h2>Pick a job</h2></nav><div id="jobs"></div></div>
 </main>
 <div data-footer></div>
-<script src="data.js?v=20261130c"></script><script src="painter.js?v=20261130c"></script><script src="chrome.js?v=20261130e"></script>
+<script src="data.js?v=20261224"></script><script src="painter.js?v=20261130c"></script><script src="chrome.js?v=20261130e"></script>
 <script>
 const M=s=>TLDATA.bySlug(s);
 const ol=a=>'<ol>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
@@ -127,13 +127,13 @@ const JOBS=[
        ['The Connoisseur Maker',ol(['Download the <a href="https://huggingface.co/textilelabs/Loom-Connoisseur-Maker" target="_blank" rel="noopener">Loom Connoisseur Maker</a>.','Choose <b>Get connoisseurs from Hugging Face</b>, or make your own from your files or Wikipedia topics.'])]],
   good:['Six ready to use: astronomy, biology, chemistry, physics, computing and WWII history','Shows where every answer came from','Says "that isn\'t in my notes" instead of guessing (caught 16 of 20 missing answers across the six)','Runs on your CPU, offline, about 5 seconds a question'],
   careful:['Answers look-up questions; it quotes sentences rather than explaining in its own words','About half of everyday-worded fact questions come out right (58 of 84 across the six fields)','Plain Ollama and phone apps can\'t run a connoisseur: it needs the runtime or the Maker']},
- {id:'route',title:'Route requests inside an app',sum:'Give Router 1 a user\'s message and it names the tool that should handle it, in a single token: search, calculator, weather, reminder, email and 12 more.',
-  picks:['router-1'],best:'router-1',
-  how:[['In your browser',ol(['Open <a href="try.html?model=router-1">Try a model</a> and pick Router 1 (2.9 MB).','Type a request and see which route it picks.'])],
-       ['Ollama',code('ollama run hf.co/textilelabs/Loom-Router-1 "remind me to call mum at 6"\n# <route:reminder>')],
+ {id:'route',title:'Route requests inside an app',sum:'Give Router 2 a user\'s message and it names the tool that should handle it, in a single token: search, calculator, weather, reminder, email and 12 more.',
+  picks:['router-2'],best:'router-2',
+  how:[['In your browser',ol(['Open <a href="try.html?model=router-2">Try a model</a> and pick Router 2 (2.9 MB).','Type a request and see which route it picks.'])],
+       ['Ollama',code('ollama run hf.co/textilelabs/Loom-Router-2 "whats the weather in leeds tomorrow"\n# <route:weather>')],
        ['In your app',ol(['Send exactly this prompt, with no trailing space:'])+code('<user>\n{message}\n<|eot|>\n<loom>\n')+ol(['Read the one token it returns, like <code>&lt;route:weather&gt;</code>, and pass the user\'s original text to that tool.','<code>answer</code> and <code>clarify</code> end an agent loop; cap the number of steps anyway.'])]],
-  good:['86.5% right on real, unseen requests across 17 routes','73.8% on SNIPS, a dataset it never saw','2.9 MB, and answers on a CPU in milliseconds','Never rewrites your text, so nothing gets copied wrong'],
-  careful:['Weak at spotting ambiguous requests (clarify: 12%)','Weak at "only you would know this" questions (unknowable: 7%)','One label only: it doesn\'t extract details for the tool']},
+  good:['88.2% right on real, unseen requests across 17 routes','76.8% on SNIPS, a dataset it never saw','2.9 MB, and answers on a CPU in milliseconds','Never rewrites your text, so nothing gets copied wrong'],
+  careful:['Weaker on reminders than Router 1: some go to the calendar','Weak at spotting ambiguous requests (clarify: 15%)','Weak at "only you would know this" questions (unknowable: 37%)','One label only: it doesn\'t extract details for the tool']},
  {id:'gate',title:'Decide whether a request needs a tool',sum:'Atom answers one question before anything else runs: does this need a tool at all? If not, you skip the search, the router and maybe the big model.',
   picks:['atom'],best:'atom',
   how:[['In your browser',ol(['Open <a href="try.html?model=atom">Try a model</a> and pick Atom. It is 57 KB.','Type a request: it answers <b>Needs a tool</b> or <b>No tool needed</b>.'])],
